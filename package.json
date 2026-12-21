@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "dodopayments": "^2.67.0",
-    "mammoth": "^1.11.0",
+    "mammoth": "^1.13.1",
     "next": "16.4.6",
     "openai": "^6.22.0",
     "pdf-parse": "^1.1.1",
