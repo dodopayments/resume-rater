@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import DodoPayments from "dodopayments";
+import type { CheckoutSessionCreateParams } from "dodopayments/resources/checkout-sessions";
 import pool from "@/lib/db";
 
 /**
@@ -17,18 +18,21 @@ import pool from "@/lib/db";
  */
 export async function POST(req: NextRequest) {
   try {
-    let body: any = null;
+    let body: Record<string, unknown> | null = null;
     try {
-      body = await req.json();
+      const parsed: unknown = await req.json();
+      if (parsed && typeof parsed === "object") {
+        body = parsed as Record<string, unknown>;
+      }
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
 
-    const sessionId = body?.sessionId as string | undefined;
-    const email = body?.email as string | undefined;
-    const name = body?.name as string | undefined;
+    const sessionId = typeof body?.sessionId === "string" ? body.sessionId : undefined;
+    const email = typeof body?.email === "string" ? body.email : undefined;
+    const name = typeof body?.name === "string" ? body.name : undefined;
 
-    if (!sessionId || typeof sessionId !== "string") {
+    if (!sessionId) {
       return NextResponse.json({ error: "sessionId is required" }, { status: 400 });
     }
 
@@ -76,7 +80,7 @@ export async function POST(req: NextRequest) {
 
     const returnUrl = new URL(`/?session=${encodeURIComponent(sessionId)}`, appUrl).toString();
 
-    const payload: any = {
+    const payload: CheckoutSessionCreateParams = {
       product_cart: [
         {
           product_id: productId,
@@ -89,9 +93,10 @@ export async function POST(req: NextRequest) {
       return_url: returnUrl,
     };
 
-    if (email || name) {
+    // Dodo requires an email for a new customer; name alone is not a valid customer
+    if (email) {
       payload.customer = {
-        ...(email ? { email } : {}),
+        email,
         ...(name ? { name } : {}),
       };
     }
@@ -106,7 +111,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err) {
     console.error("Checkout session creation failed:", err);
     // Hide internals from clients
     return NextResponse.json(
