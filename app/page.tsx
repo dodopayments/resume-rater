@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import ResumeForm from "@/components/ResumeForm";
 import ReportCard from "@/components/ReportCard";
+
+const noopSubscribe = () => () => {};
+const getSessionParam = () => new URLSearchParams(window.location.search).get("session");
+// undefined on the server and during hydration, so the first client render matches the server
+const getServerSessionParam = () => undefined;
 
 export default function Home() {
   const [result, setResult] = useState<{
@@ -10,19 +15,16 @@ export default function Home() {
     report: object;
     paid: boolean;
   } | null>(null);
-  const [recovering, setRecovering] = useState(true);
+  const sessionParam = useSyncExternalStore(noopSubscribe, getSessionParam, getServerSessionParam);
+  const [recoveryDone, setRecoveryDone] = useState(false);
+  const recovering = sessionParam === undefined || (sessionParam !== null && !recoveryDone);
 
   // After Dodo redirects back, URL will have ?session=<id>
   // Fetch the session to show the now-unlocked full report
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session");
-    if (!sessionId) {
-      setRecovering(false);
-      return;
-    }
+    if (!sessionParam) return;
 
-    fetch(`/api/session/${sessionId}`)
+    fetch(`/api/session/${sessionParam}`)
       .then((r) => r.json())
       .then((data) => {
         if (data.report) {
@@ -31,8 +33,8 @@ export default function Home() {
           window.history.replaceState({}, "", "/");
         }
       })
-      .finally(() => setRecovering(false));
-  }, []);
+      .finally(() => setRecoveryDone(true));
+  }, [sessionParam]);
 
   function handleResult(sessionId: string, report: object, paid: boolean) {
     setResult({ sessionId, report, paid });

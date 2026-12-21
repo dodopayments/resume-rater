@@ -138,7 +138,7 @@ lib/
   ai.ts                 -- Fireworks AI client and analysis prompt
   db.ts                 -- PostgreSQL connection pool
 scripts/
-  migrate.js            -- Creates sessions table
+  migrate.mjs           -- Creates sessions table
 docker-compose.yml      -- PostgreSQL (port 5539)
 Dockerfile              -- Production multi-stage build
 ```

@@ -49,12 +49,11 @@ export async function POST(req: NextRequest) {
     const event = client.webhooks.unwrap(rawBody, { headers: webhookHeaders });
 
     // Process only payment.succeeded for unlocking the report
-    if (event?.type === "payment.succeeded" && event?.data) {
+    if (event.type === "payment.succeeded") {
       // Per docs, payment payload is under event.data; custom metadata is event.data.metadata
-      const payment: any = event.data;
-      const meta = payment?.metadata || {};
+      const meta = event.data.metadata;
       const sessionId =
-        typeof meta?.sessionId === "string" ? (meta.sessionId as string) : undefined;
+        typeof meta?.sessionId === "string" ? meta.sessionId : undefined;
 
       if (sessionId) {
         try {

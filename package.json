@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:migrate": "node scripts/migrate.js"
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "dodopayments": "^2.67.0",
