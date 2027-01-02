@@ -15,7 +15,7 @@ Built with Next.js, Fireworks AI (DeepSeek V3.1), PostgreSQL, and Dodo Payments.
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 22.9+
 - Docker (for PostgreSQL)
 - [Fireworks AI](https://fireworks.ai) account and API key
 - [Dodo Payments](https://app.dodopayments.com) account (free, test mode)
@@ -27,7 +27,7 @@ Built with Next.js, Fireworks AI (DeepSeek V3.1), PostgreSQL, and Dodo Payments.
 
 ```bash
 git clone <repo-url>
-cd resume-ai-rater-dodo
+cd resume-rater
 npm install
 ```
 
@@ -114,7 +114,7 @@ https://abc123.ngrok-free.app/api/webhook
 2. Upload a resume (PDF/DOCX) and a job description
 3. Click **Analyse** -- see the partial report with score and teaser
 4. Click **Unlock Full Report - $3** -- redirects to Dodo checkout
-5. Use test card: `4242 4242 4242 4242`, any future expiry, any CVC
+5. Use test card `4242 4242 4242 4242`, expiry `06/32`, CVV `123`
 6. Payment completes -- redirects back to the app
 7. Webhook fires -- session marked as paid in Postgres
 8. Full report with all keywords, strengths, improvements, and detailed breakdown is shown
