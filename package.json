@@ -10,7 +10,7 @@
     "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
-    "dodopayments": "^2.67.0",
+    "dodopayments": "^2.74.0",
     "mammoth": "^1.11.0",
     "next": "16.4.6",
     "openai": "^6.22.0",
